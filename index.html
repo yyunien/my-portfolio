@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人簡歷｜Single Page Portfolio</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* 導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    section {
+      margin-bottom: 56px;
+      scroll-margin-top: 76px;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      margin-bottom: 18px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    /* 1. 個人資訊區塊 */
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 3px solid var(--accent-soft);
+    }
+
+    .profile-info h1 {
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+    }
+
+    .profile-info .bio {
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .contact-links a {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .contact-links a:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 2. 技能展示區（預設進度條版，可於 A/B 測試改為標籤雲版） */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .skill-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .skill-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* 3. 工作／經歷時間軸 */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .timeline-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .timeline-item:hover {
+      transform: translateX(4px);
+    }
+
+    .timeline-item::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: absolute;
+      left: -31.5px;
+      top: 22px;
+    }
+
+    .timeline-period {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .timeline-role {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .timeline-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* 4. 專案作品集展示 */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    .project-thumb {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .project-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .project-role {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .project-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .project-link {
+      margin-top: auto;
+      padding-top: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .project-link:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 24px 20px 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 手機版響應式設計（寬度小於 600px） */
+    @media (max-width: 600px) {
+      .nav-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .profile-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .contact-links {
+        justify-content: center;
+      }
+
+      .skills-grid,
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a class="brand" href="#profile">游芸溱｜個人簡歷</a>
+      <nav aria-label="主導覽">
+        <a href="#profile">關於我</a>
+        <a href="#skills">技能</a>
+        <a href="#experience">經歷</a>
+        <a href="#projects">作品集</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 個人資訊區塊 -->
+    <section id="profile">
+      <div class="profile-card">
+        <img
+          class="avatar"
+          src="https://placehold.co/240x240/eff6ff/2563eb?text=Avatar"
+          alt="個人頭像示意圖"
+        />
+        <div class="profile-info">
+          <h1>游芸溱</h1>
+          <p class="bio">
+            大一學生，興趣是跳舞、打球等體育相關活動，喜歡參與團隊活動。
+          </p>
+          <div class="contact-links">
+            <a href="ginayu65@gmail.com">Email：ginayu65@gmail.com</a>
+            <a href="https://github.com/yyunien" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.instagram.com/sunshineunuy?" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="https://www.threads.com/@yyuniverse_7?" target="_blank" rel="noopener noreferrer">Threads</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 技能展示區（至少 3 項技能） -->
+    <section id="skills">
+      <h2 class="section-title">技能展示</h2>
+      <div class="skills-grid">
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>舞蹈</span>
+            <span>80%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 80%;"></div>
+          </div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>體育</span>
+            <span>85%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 85%;"></div>
+          </div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-header">
+            <span>團隊溝通與協調</span>
+            <span>88%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 88%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 工作／經歷時間軸（至少 3 項，包含國中、高中、大一時期） -->
+    <section id="experience">
+      <h2 class="section-title">工作／經歷時間軸</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-period">國中時期（2019-2022）</div>
+          <div class="timeline-role"> ▶校內個人800公尺競賽｜女子組第一名</div>
+          <p class="timeline-desc">
+            同年亦獲得個人200公尺競賽第三名、個人路跑第二名及團體大隊接力第一名
+          <div class="timeline-role"> ▶校內英語朗讀｜第二名</div>
+          </p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-period">高中時期（2022-2025）</div>
+          <div class="timeline-role"> ▶擔任模擬聯合國社團幹部｜副社長兼文宣兼社團代表</div>
+          <p class="timeline-desc">
+            參與社團迎新、全台性會議籌備，負責帶隊前往外縣市參加會議，學會應對突發狀況與時間管理。
+          <div class="timeline-role"> ▶高中數學科學研究人才培育計畫｜高級班結業</div>
+          <p class="timeline-desc">
+            高一、高二參加南部高中數學人才培育計畫，並於高級班結業
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 專案作品集展示（卡片式布局，至少 3 件作品） -->
+    <section id="projects">
+      <h2 class="section-title">專案作品集</h2>
+      <div class="projects-grid">
+        <article class="project-card">
+          <img
+            class="project-thumb"
+            src="https://www.instagram.com/reel/DgzeOfGS-7N/?hl=zh-tw"
+            alt="作品一示意圖"
+          />
+          <div class="project-body">
+            <h3>個人舞蹈帳號經營</h3>
+            <p class="project-role">從拍攝、剪輯到文案撰寫皆為自己完成</p>
+            <p class="project-desc">
+              2022年開始一直有持續更新，主要是以舞蹈為主題，並且有一些生活日常的分享。
+            </p>
+            <a class="project-link" href="#projects">查看作品說明</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <img
+            class="project-thumb"
+            src="https://youtu.be/6qNf_44ZE74?si=-frcD8otY9LQG4YH"
+            alt="作品二示意圖"
+          />
+          <div class="project-body">
+            <h3>戶外舞蹈快閃表演</h3>
+            <p class="project-role">k-pop舞蹈翻跳成果</p>
+            <p class="project-desc">
+              除了自行練習與鑽研細節之外，也需要和團隊配合，讓整體畫面看起來更整齊。
+            </p>
+            <a class="project-link" href="#projects">查看作品說明</a>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <img
+            class="project-thumb"
+            src="https://placehold.co/600x320/fef3c7/b45309?text=Project+3"
+            alt="作品三示意圖"
+          />
+          <div class="project-body">
+            <h3>每日讀書計畫表模板</h3>
+            <p class="project-role">角色分工：獨立製作</p>
+            <p class="project-desc">
+              協助追蹤每週複習進度與待辦事項，搭配簡潔排版減少分心。
+            </p>
+            <a class="project-link" href="#projects">查看作品說明</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 個人簡歷網頁實作｜Built with HTML, CSS &amp; GitHub Pages</p>
+  </footer>
+</body>
+</html>
